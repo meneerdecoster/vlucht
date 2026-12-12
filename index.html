@@ -83,8 +83,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kpi.key .kpi-label,.kpi.key .kpi-sub{color:inherit;opacity:.7}
 </style>
 <section class="kpis">
-  <div class="kpi key"><div class="kpi-label">Jij vertrekt in Schoten</div><div class="kpi-value num" id="k-go">07:00</div><div class="kpi-sub">niet vroeger</div></div>
-  <div class="kpi"><div class="kpi-label">Wij komen buiten</div><div class="kpi-value num" id="k-out">±07:40</div><div class="kpi-sub">met onze koffers</div></div>
+  <div class="kpi key"><div class="kpi-label">Jij vertrekt in Schoten</div><div class="kpi-value num" id="k-go">07:00</div><div class="kpi-sub" id="k-go-d">zondag 20/12</div></div>
+  <div class="kpi"><div class="kpi-label">Wij komen buiten</div><div class="kpi-value num" id="k-out">±07:40</div><div class="kpi-sub" id="k-out-d">zondag 20/12</div></div>
   <div class="kpi"><div class="kpi-label">Maatschappij</div><div class="kpi-value" id="k-air">Air China</div><div class="kpi-sub">vanuit Peking</div></div>
   <div class="kpi"><div class="kpi-label">Vluchtnummer</div><div class="kpi-value" id="k-nr">CA963</div><div class="kpi-sub" id="k-nr2">eerst CA742 uit Hanoi</div></div>
 </section>
@@ -99,9 +99,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #plane{position:absolute;top:-30px;left:0;width:30px;height:30px;margin-left:-15px;color:var(--text);transition:left .6s var(--ease)}
 .ends{display:flex;justify-content:space-between;font:600 14px/20px var(--font)}
 .steps{display:grid;margin-top:16px}
-.step{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.step{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
 .step b{font-weight:600}
-.step .t{color:var(--text-2);font-size:14px;text-align:right}
+.step .t{color:var(--text-2);font-size:14px}
 .ck{width:18px;height:18px;border-radius:50%;border:2px solid var(--border-strong)}
 .step.done .ck{background:var(--gain);border-color:var(--gain)}
 .step.now .ck{border-color:var(--accent);background:radial-gradient(var(--accent) 40%,transparent 45%)}
@@ -127,7 +127,7 @@ li{margin:10px 0}
 </style>
 <section class="card">
   <h2>Wanneer vertrek je?</h2>
-  <p style="margin:0">Vertrek om <b id="go2">07:00</b> in Schoten. Je rijdt ongeveer 30 minuten en bent dan rond <b id="park2">07:30</b> aan de parking.</p>
+  <p style="margin:0">Vertrek <b id="go2">zondag 20/12 om 07:00</b> in Schoten, niet vroeger. Je rijdt ongeveer 30 minuten en bent dan rond <b id="park2">07:30</b> aan de parking.</p>
   <div class="box">Kom zeker niet te vroeg: na de landing moeten wij nog door de paspoortcontrole en onze bagage zoeken. Dat duurt al gauw een uur. Is er vertraging? Dan schuift jouw vertrekuur hierboven vanzelf mee. Druk vlak voor je vertrekt nog eens op <b>Vernieuwen</b>.</div>
 </section>
 
@@ -170,6 +170,8 @@ const $=id=>document.getElementById(id);
 const tz={timeZone:"Europe/Brussels"};
 const D=s=>s?new Date(s):null;
 const hm=d=>d.toLocaleTimeString("nl-BE",{...tz,hour:"2-digit",minute:"2-digit"});
+const wd=d=>d.toLocaleDateString("nl-BE",{...tz,weekday:"short",day:"numeric",month:"numeric"});
+const dh=d=>wd(d)+" "+hm(d);
 const day=d=>d.toLocaleDateString("nl-BE",{...tz,weekday:"long",day:"numeric",month:"numeric"});
 const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4)),dd=Math.floor(m/1440),h=Math.floor(m%1440/60);return dd?dd+(dd>1?" dagen ":" dag ")+h+" u":(h?h+" u ":"")+(m%60)+" min"};
 const r5=d=>new Date(Math.ceil(d/3e5)*3e5);
@@ -191,9 +193,9 @@ function render(v){
   else if(delay>=10){p.className="pill late";p.textContent=delay+" min later dan gepland"}
   else if(delay<=-10){p.className="pill ok";p.textContent=(-delay)+" min vroeger dan gepland"}
   else{p.className="pill ok";p.textContent="Op tijd"}
-  $("sched").textContent=Math.abs(delay)>=10?"gepland "+hm(D(B.aankomst)):"";
-  $("k-go").textContent=hm(go);$("go2").textContent=hm(go);$("park2").textContent=hm(park);
-  $("k-out").textContent="±"+hm(uit);$("k-air").textContent=v.maatschappij;$("k-nr").textContent=B.nr;$("k-nr2").textContent="eerst "+A.nr+" uit Hanoi";
+  $("sched").textContent=Math.abs(delay)>=10?"gepland "+dh(D(B.aankomst)):"";
+  $("k-go").textContent=hm(go);$("k-go-d").textContent=day(go);$("go2").textContent=day(go)+" om "+hm(go);$("park2").textContent=hm(park);
+  $("k-out").textContent="±"+hm(uit);$("k-out-d").textContent=day(uit);$("k-air").textContent=v.maatschappij;$("k-nr").textContent=B.nr;$("k-nr2").textContent="eerst "+A.nr+" uit Hanoi";
   $("msg").textContent=v.bericht||"";
 
   const segs=[[d1,a1,A],[a1,d2],[d2,a2,B],[a2,uit]];
@@ -213,22 +215,22 @@ function render(v){
   $("bar").innerHTML=fr.map((f,i)=>`<div class="seg${i%2?" w":""}"><i style="width:${f*100}%"></i></div>`).join("");
   $("plane").style.left=pos/4*100+"%";
   const names=["Vlucht naar Peking","Overstappen in Peking","Vlucht naar Zaventem","Paspoort en bagage"];
-  const times=[hm(d1)+"–"+hm(a1),hm(a1)+"–"+hm(d2),hm(d2)+"–"+hm(a2),hm(a2)+"–±"+hm(uit)];
-  $("steps").innerHTML=names.map((n,i)=>`<div class="step ${i<cur?"done":i==cur?"now":""}"><span class="ck"></span><b>${n}</b><span class="t num">${times[i]}</span></div>`).join("");
+  const times=[dh(d1)+" – "+dh(a1),dh(a1)+" – "+dh(d2),dh(d2)+" – "+dh(a2),dh(a2)+" – ±"+dh(uit)];
+  $("steps").innerHTML=names.map((n,i)=>`<div class="step ${i<cur?"done":i==cur?"now":""}"><span class="ck"></span><div><b>${n}</b><div class="t num">${times[i]}</div></div></div>`).join("");
   $("pos").textContent=posTxt;
 
   let s,sub="";
   if(now<d1){s="We vertrekken "+day(d1)+" om "+hm(d1);sub="Nog "+dur(d1-now)+" voor we opstijgen in Hanoi."}
-  else if(cur==0){s="We vliegen naar Peking ✈";sub="Landing in Peking om "+hm(a1)+", nog "+dur(a1-now)+"."}
-  else if(cur==1){s="We wachten in Peking op de volgende vlucht";sub="Vertrek naar Zaventem om "+hm(d2)+", nog "+dur(d2-now)+"."}
-  else if(cur==2){s="We vliegen naar Zaventem ✈";sub="Nog "+dur(a2-now)+" tot de landing. Jij vertrekt om "+hm(go)+"."}
+  else if(cur==0){s="We vliegen naar Peking ✈";sub="Landing in Peking "+day(a1)+" om "+hm(a1)+", nog "+dur(a1-now)+"."}
+  else if(cur==1){s="We wachten in Peking op de volgende vlucht";sub="Vertrek naar Zaventem "+day(d2)+" om "+hm(d2)+", nog "+dur(d2-now)+"."}
+  else if(cur==2){s="We vliegen naar Zaventem ✈";sub="Nog "+dur(a2-now)+" tot de landing. Jij vertrekt "+day(go)+" om "+hm(go)+"."}
   else if(cur==3){s="We zijn geland! 🎉";sub="Nu paspoortcontrole en bagage. We sturen een berichtje als we buiten zijn."}
   else{s="We zijn er. Tot zo!"}
   $("status").textContent=s;$("sub").textContent=sub;
 
   const c=D(v.gecontroleerd),fresh=c&&now-c<20*6e4;
   $("dot").className="dot"+(fresh?" live":"");
-  $("checkedtxt").textContent=c?"Status nagekeken om "+hm(c)+(now-c>864e5?" op "+day(c):""):"Volgens de planning · automatisch nakijken start op 19/12";
+  $("checkedtxt").textContent=c?"Status nagekeken "+day(c)+" om "+hm(c):"Volgens de planning · automatisch nakijken start op 19/12";
 }
 
 async function load(){
