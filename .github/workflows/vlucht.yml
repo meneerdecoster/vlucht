@@ -1,0 +1,40 @@
+name: vlucht
+# Houdt vlucht.json (vluchtinfo voor mama) actueel tijdens de terugvlucht.
+# Draait enkel op 18, 19 en 20 december; tools/vlucht.py doet buiten het venster niets.
+on:
+  schedule:
+    - cron: "*/5 * 18-20 12 *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Nu meteen opzoeken (ook buiten het venster)"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: vlucht
+  cancel-in-progress: false
+jobs:
+  vlucht:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: python3 tools/vlucht.py
+        env:
+          ADB_KEY: ${{ secrets.ADB_KEY }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '0' }}
+      - run: |
+          git config user.name "startpagina-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add vlucht.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Vluchtstatus bijgewerkt"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1

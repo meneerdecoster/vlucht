@@ -1,0 +1,33 @@
+{
+  "bericht": "",
+  "maatschappij": "Air China",
+  "venster": ["2026-12-18T22:00:00Z", "2026-12-20T09:00:00Z"],
+  "gecontroleerd": null,
+  "fout": "",
+  "minutenTotUitgang": 60,
+  "rijtijdMinuten": 30,
+  "legs": [
+    {
+      "nr": "CA742",
+      "callsign": "CCA742",
+      "van": "Hanoi",
+      "vanCode": "HAN",
+      "naar": "Peking",
+      "naarCode": "PEK",
+      "tzVertrek": 7,
+      "vertrek": "2026-12-19T06:30:00Z",
+      "aankomst": "2026-12-19T10:00:00Z"
+    },
+    {
+      "nr": "CA963",
+      "callsign": "CCA963",
+      "van": "Peking",
+      "vanCode": "PEK",
+      "naar": "Zaventem",
+      "naarCode": "BRU",
+      "tzVertrek": 8,
+      "vertrek": "2026-12-19T18:30:00Z",
+      "aankomst": "2026-12-20T05:40:00Z"
+    }
+  ]
+}

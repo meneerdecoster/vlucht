@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Vluchtinfo voor mama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.github.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--surface-2:#F3F3F1;--surface-3:#E9E9E6;--border:#ECECE9;--border-strong:#D9D9D4;
+--text:#0B0C0E;--text-2:#5B616E;--text-3:#8D929C;--primary:#0B0C0E;--on-primary:#fff;--accent:#3B5BDB;
+--gain:#047857;--gain-bg:#ECFDF5;--loss:#C2410C;--loss-bg:#FFF4EC;--pending:#B45309;--pending-bg:#FFFBEB;
+--font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--r-md:12px;--r-lg:18px;--r-pill:999px;--ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08090B;--surface:#111318;--surface-2:#1A1D23;--surface-3:#242830;--border:#1F232A;--border-strong:#2D323B;
+--text:#F1F2F4;--text-2:#A0A6B1;--text-3:#6E7480;--primary:#F1F2F4;--on-primary:#08090B;--accent:#7C93FF;
+--gain:#34D399;--gain-bg:rgba(52,211,153,.12);--loss:#FB923C;--loss-bg:rgba(251,146,60,.12);--pending:#FBBF24;--pending-bg:rgba(251,191,36,.1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:400 16px/24px var(--font);background:var(--bg);color:var(--text);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-top:12px}
+.card h2{font:700 18px/24px var(--font);letter-spacing:-.02em;margin:0 0 12px}
+.muted{color:var(--text-3);font-size:13px;line-height:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--r-pill);font:600 13px/20px var(--font)}
+.pill.ok{color:var(--gain);background:var(--gain-bg)}.pill.late{color:var(--loss);background:var(--loss-bg)}
+</style>
+</head>
+<body>
+
+<style>
+.topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.wordmark{font:700 19px/1.1 var(--font);letter-spacing:-.03em;flex:1}
+.btn{height:46px;padding:0 20px;border-radius:var(--r-pill);font-weight:600;font-size:16px;border:0;background:var(--primary);color:var(--on-primary);display:inline-flex;align-items:center;gap:8px;transition:transform .15s;flex:none}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<header class="topbar"><div class="wrap">
+  <div class="wordmark">Vluchtinfo voor mama</div>
+  <button class="btn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Vernieuwen</button>
+</div></header>
+
+<main class="wrap">
+
+<style>
+.hero{padding:24px 0 8px}
+.hero-label{font:500 14px/20px var(--font);color:var(--text-2)}
+.hero-amount{font:700 56px/62px var(--font);letter-spacing:-.04em;margin:2px 0 6px}
+.hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+#status{font:600 17px/24px var(--font);margin-top:14px}
+#sub{color:var(--text-2);margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text-3);display:inline-block}
+.dot.live{background:var(--gain);box-shadow:0 0 0 0 var(--gain);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 6px transparent}}
+#checked{display:inline-flex;align-items:center;gap:6px;color:var(--text-3);font-size:13px;margin-top:10px}
+</style>
+<section class="hero">
+  <div class="hero-label" id="arrlbl">Landing in Zaventem · zondag 20/12</div>
+  <div class="hero-amount num" id="arrtime">06:40</div>
+  <div class="hero-row"><span class="pill ok" id="pill">Op tijd</span><span class="muted" id="sched"></span></div>
+  <div id="status">Even laden…</div>
+  <div id="sub"></div>
+  <div id="checked"><span class="dot" id="dot"></span><span id="checkedtxt">Gegevens laden…</span></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px}
+.kpi-label{font:500 13px/18px var(--font);color:var(--text-2)}
+.kpi-value{font:700 22px/30px var(--font);letter-spacing:-.02em;margin-top:2px}
+.kpi-sub{font:500 13px/18px var(--font);color:var(--text-3)}
+.kpi.key{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.kpi.key .kpi-label,.kpi.key .kpi-sub{color:inherit;opacity:.7}
+</style>
+<section class="kpis">
+  <div class="kpi key"><div class="kpi-label">Jij vertrekt in Schoten</div><div class="kpi-value num" id="k-go">07:00</div><div class="kpi-sub">niet vroeger</div></div>
+  <div class="kpi"><div class="kpi-label">Wij komen buiten</div><div class="kpi-value num" id="k-out">±07:40</div><div class="kpi-sub">met onze koffers</div></div>
+  <div class="kpi"><div class="kpi-label">Maatschappij</div><div class="kpi-value" id="k-air">Air China</div><div class="kpi-sub">vanuit Peking</div></div>
+  <div class="kpi"><div class="kpi-label">Vluchtnummer</div><div class="kpi-value" id="k-nr">CA963</div><div class="kpi-sub" id="k-nr2">eerst CA742 uit Hanoi</div></div>
+</section>
+<p class="muted" id="msg"></p>
+
+<style>
+.track{position:relative;margin:30px 4px 6px}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.seg{height:10px;border-radius:5px;background:var(--surface-3);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s var(--ease)}
+.seg.w i{background:var(--text-3)}
+#plane{position:absolute;top:-30px;left:0;width:30px;height:30px;margin-left:-15px;color:var(--text);transition:left .6s var(--ease)}
+.ends{display:flex;justify-content:space-between;font:600 14px/20px var(--font)}
+.steps{display:grid;margin-top:16px}
+.step{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.step b{font-weight:600}
+.step .t{color:var(--text-2);font-size:14px;text-align:right}
+.ck{width:18px;height:18px;border-radius:50%;border:2px solid var(--border-strong)}
+.step.done .ck{background:var(--gain);border-color:var(--gain)}
+.step.now .ck{border-color:var(--accent);background:radial-gradient(var(--accent) 40%,transparent 45%)}
+.step.now b{color:var(--accent)}
+</style>
+<section class="card">
+  <h2>Waar zijn we nu?</h2>
+  <div class="ends"><span>Hanoi</span><span>Peking</span><span>Zaventem</span></div>
+  <div class="track">
+    <svg id="plane" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+    <div class="bar" id="bar"></div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <p class="muted" id="pos"></p>
+  <p class="muted">Alle uren zijn Belgische uren.</p>
+</section>
+
+<style>
+.box{background:var(--pending-bg);border-radius:var(--r-md);padding:12px 14px;margin-top:12px;font-size:15px}
+ol{padding-left:22px;margin:8px 0 0}
+li{margin:10px 0}
+.copy{display:inline-flex;align-items:center;font-weight:600;background:var(--surface-2);border:0;border-radius:var(--r-pill);padding:6px 14px;margin-top:4px;min-height:36px}
+</style>
+<section class="card">
+  <h2>Wanneer vertrek je?</h2>
+  <p style="margin:0">Vertrek om <b id="go2">07:00</b> in Schoten. Je rijdt ongeveer 30 minuten en bent dan rond <b id="park2">07:30</b> aan de parking.</p>
+  <div class="box">Kom zeker niet te vroeg: na de landing moeten wij nog door de paspoortcontrole en onze bagage zoeken. Dat duurt al gauw een uur. Is er vertraging? Dan schuift jouw vertrekuur hierboven vanzelf mee. Druk vlak voor je vertrekt nog eens op <b>Vernieuwen</b>.</div>
+</section>
+
+<section class="card">
+  <h2>Hoe haal je ons op?</h2>
+  <p style="margin:0"><b>Parkeer gewoon in P1 Front</b>, recht tegenover de luchthaven. Dat kost ongeveer € 5 voor het eerste uur, dus niet duur. Kiss &amp; Ride is niet handig: daar mag je maar een paar minuten stilstaan en niet wachten.</p>
+  <ol>
+    <li>Typ in Google Maps of Waze:<br><button class="copy" data-c="P1 Front Brussels Airport" type="button">P1 Front Brussels Airport</button><br><span class="muted">Vindt hij dat niet? Typ dan <b>Leopoldlaan, 1930 Zaventem</b> en volg de borden "P1 Front".</span></li>
+    <li>Neem een ticket aan de slagboom en steek het goed weg.</li>
+    <li>Volg de borden <b>Aankomst / Arrivals</b> naar de aankomsthal.</li>
+    <li>Wacht bij de schuifdeuren waar de mensen met koffers buitenkomen. Op de schermen staat onze vlucht <b>CA963 uit Beijing</b>.</li>
+    <li>Wij sturen een berichtje zodra we onze bagage hebben.</li>
+    <li>Betaal het ticket aan een betaalautomaat (bankkaart) voor we naar de auto gaan.</li>
+  </ol>
+  <p class="muted">We zijn met vijf, plus de bagage van vier mensen na vier maanden reizen.</p>
+</section>
+
+<style>
+.links a{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--border);font-weight:600;color:var(--text);text-decoration:none}
+.links a span{color:var(--text-3)}
+footer{padding:24px 0 48px}
+</style>
+<section class="card links">
+  <h2>Zelf meekijken</h2>
+  <a href="https://www.flightradar24.com/data/flights/ca963">CA963 live op de kaart <span>→</span></a>
+  <a href="https://www.flightradar24.com/data/flights/ca742">CA742 Hanoi–Peking <span>→</span></a>
+  <a href="https://www.brusselsairport.be/nl">Brussels Airport <span>→</span></a>
+</section>
+<footer class="muted">De vluchtstatus wordt automatisch bijgewerkt, ongeveer om de 5 à 10 minuten.</footer>
+
+</main>
+
+<script>
+{
+const DEF={maatschappij:"Air China",bericht:"",minutenTotUitgang:60,rijtijdMinuten:30,gecontroleerd:null,legs:[
+ {nr:"CA742",van:"Hanoi",naar:"Peking",naarCode:"PEK",vertrek:"2026-12-19T06:30:00Z",aankomst:"2026-12-19T10:00:00Z"},
+ {nr:"CA963",van:"Peking",naar:"Zaventem",naarCode:"BRU",vertrek:"2026-12-19T18:30:00Z",aankomst:"2026-12-20T05:40:00Z"}]};
+const SRC=["https://api.github.com/repos/meneerdecoster/vlucht/contents/vlucht.json?ref=main","https://raw.githubusercontent.com/meneerdecoster/vlucht/main/vlucht.json","vlucht.json"];
+const AP={HAN:[21.2212,105.8072],PEK:[40.0801,116.5846],BRU:[50.9014,4.4844]};
+const $=id=>document.getElementById(id);
+const tz={timeZone:"Europe/Brussels"};
+const D=s=>s?new Date(s):null;
+const hm=d=>d.toLocaleTimeString("nl-BE",{...tz,hour:"2-digit",minute:"2-digit"});
+const day=d=>d.toLocaleDateString("nl-BE",{...tz,weekday:"long",day:"numeric",month:"numeric"});
+const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4)),dd=Math.floor(m/1440),h=Math.floor(m%1440/60);return dd?dd+(dd>1?" dagen ":" dag ")+h+" u":(h?h+" u ":"")+(m%60)+" min"};
+const r5=d=>new Date(Math.ceil(d/3e5)*3e5);
+const rad=x=>x*Math.PI/180;
+const km=(a,b)=>{const h=Math.sin(rad(b[0]-a[0])/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(rad(b[1]-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const eff=(l,k)=>D(l[k+"Echt"])||D(l[k+"Verwacht"])||(k=="aankomst"&&D(l.aankomstSchatting))||D(l[k]);
+let data=DEF;
+
+function render(v){
+  const now=new Date(),[A,B]=v.legs;
+  const d1=eff(A,"vertrek"),a1=eff(A,"aankomst"),d2=eff(B,"vertrek"),a2=eff(B,"aankomst");
+  const uit=new Date(+a2+v.minutenTotUitgang*6e4),go=r5(new Date(+a2+20*6e4)),park=new Date(+go+v.rijtijdMinuten*6e4);
+  const delay=Math.round((a2-D(B.aankomst))/6e4);
+  const landed=!!B.aankomstEcht||now>=a2;
+  $("arrlbl").textContent=(landed?"Geland in Zaventem · ":"Landing in Zaventem · ")+day(a2);
+  $("arrtime").textContent=hm(a2);
+  const st=(B.status||"").toLowerCase(),p=$("pill");
+  if(st.includes("cancel")){p.className="pill late";p.textContent="Geannuleerd – wij bellen je"}
+  else if(delay>=10){p.className="pill late";p.textContent=delay+" min later dan gepland"}
+  else if(delay<=-10){p.className="pill ok";p.textContent=(-delay)+" min vroeger dan gepland"}
+  else{p.className="pill ok";p.textContent="Op tijd"}
+  $("sched").textContent=Math.abs(delay)>=10?"gepland "+hm(D(B.aankomst)):"";
+  $("k-go").textContent=hm(go);$("go2").textContent=hm(go);$("park2").textContent=hm(park);
+  $("k-out").textContent="±"+hm(uit);$("k-air").textContent=v.maatschappij;$("k-nr").textContent=B.nr;$("k-nr2").textContent="eerst "+A.nr+" uit Hanoi";
+  $("msg").textContent=v.bericht||"";
+
+  const segs=[[d1,a1,A],[a1,d2],[d2,a2,B],[a2,uit]];
+  let cur=-1,pos=0,posTxt="";
+  const fr=segs.map(([s,e,leg],i)=>{
+    let f=Math.min(1,Math.max(0,(now-s)/(e-s)));
+    if(now>=s&&now<e)cur=i;
+    const q=leg&&leg.positie;
+    if(q&&now>=s&&now<e&&now-D(q.tijd)<30*6e4){
+      const o=AP[i==0?"HAN":"PEK"],t=AP[leg.naarCode],tot=km(o,t),rest=km([q.lat,q.lon],t);
+      f=Math.min(.99,Math.max(.01,1-rest/tot));
+      posTxt="Live positie om "+hm(D(q.tijd))+": nog "+Math.round(rest).toLocaleString("nl-BE")+" km tot "+leg.naar+(q.hoogteFt?", op "+(Math.round(q.hoogteFt*.3048/100)/10).toLocaleString("nl-BE")+" km hoogte":"")+".";
+    }
+    return f});
+  if(now>=uit)cur=4;
+  fr.forEach((f,i)=>{if(f>0)pos=i+f});
+  $("bar").innerHTML=fr.map((f,i)=>`<div class="seg${i%2?" w":""}"><i style="width:${f*100}%"></i></div>`).join("");
+  $("plane").style.left=pos/4*100+"%";
+  const names=["Vlucht naar Peking","Overstappen in Peking","Vlucht naar Zaventem","Paspoort en bagage"];
+  const times=[hm(d1)+"–"+hm(a1),hm(a1)+"–"+hm(d2),hm(d2)+"–"+hm(a2),hm(a2)+"–±"+hm(uit)];
+  $("steps").innerHTML=names.map((n,i)=>`<div class="step ${i<cur?"done":i==cur?"now":""}"><span class="ck"></span><b>${n}</b><span class="t num">${times[i]}</span></div>`).join("");
+  $("pos").textContent=posTxt;
+
+  let s,sub="";
+  if(now<d1){s="We vertrekken "+day(d1)+" om "+hm(d1);sub="Nog "+dur(d1-now)+" voor we opstijgen in Hanoi."}
+  else if(cur==0){s="We vliegen naar Peking ✈";sub="Landing in Peking om "+hm(a1)+", nog "+dur(a1-now)+"."}
+  else if(cur==1){s="We wachten in Peking op de volgende vlucht";sub="Vertrek naar Zaventem om "+hm(d2)+", nog "+dur(d2-now)+"."}
+  else if(cur==2){s="We vliegen naar Zaventem ✈";sub="Nog "+dur(a2-now)+" tot de landing. Jij vertrekt om "+hm(go)+"."}
+  else if(cur==3){s="We zijn geland! 🎉";sub="Nu paspoortcontrole en bagage. We sturen een berichtje als we buiten zijn."}
+  else{s="We zijn er. Tot zo!"}
+  $("status").textContent=s;$("sub").textContent=sub;
+
+  const c=D(v.gecontroleerd),fresh=c&&now-c<20*6e4;
+  $("dot").className="dot"+(fresh?" live":"");
+  $("checkedtxt").textContent=c?"Status nagekeken om "+hm(c)+(now-c>864e5?" op "+day(c):""):"Volgens de planning · automatisch nakijken start op 19/12";
+}
+
+async function load(){
+  const b=$("refresh");b.classList.add("spin");
+  for(const u of SRC){
+    try{
+      const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",headers:u.includes("api.github")?{Accept:"application/vnd.github.raw+json"}:{}});
+      if(!r.ok)continue;
+      const v=await r.json();
+      if(v&&v.legs){data={...DEF,...v};break}
+    }catch(e){}
+  }
+  render(data);
+  setTimeout(()=>b.classList.remove("spin"),400);
+}
+
+$("refresh").addEventListener("click",load);
+document.querySelectorAll(".copy").forEach(x=>x.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(x.dataset.c);const t=x.textContent;x.textContent="Gekopieerd ✓";setTimeout(()=>x.textContent=t,1500)}catch(e){}}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+setInterval(load,120000);
+setInterval(()=>render(data),30000);
+render(DEF);load();
+}
+</script>
+</body>
+</html>
