@@ -9,7 +9,7 @@ Bronnen:
   2. airplanes.live / adsb.lol (geen sleutel): live positie van het toestel.
 Zonder ADB_KEY blijven de geplande uren staan en komt enkel de positie erbij.
 """
-import json, math, os, sys, time, urllib.request
+import json, math, os, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,8 +41,14 @@ def parse(s):
 
 def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "startpagina-vlucht/1.0", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode("utf-8") or "null")
+    for poging in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode("utf-8") or "null")
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or poging == 3:
+                raise
+            time.sleep(5 * (poging + 1))
 
 
 def km(a, b):
@@ -152,6 +158,7 @@ def main():
         later_leg = i > 0 and NOW < eff(v["legs"][0], "aankomst")
         interval = 10 if near else (60 if later_leg else 30)
         if KEY and due(leg, "adbCheck", interval):
+            time.sleep(3)
             try:
                 adb(leg)
                 print(leg["nr"], "AeroDataBox ok", leg.get("status"))
