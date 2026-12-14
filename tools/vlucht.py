@@ -19,6 +19,7 @@ NOW = datetime.now(UTC)
 ADB = "https://prod.api.market/api/v1/aedbx/aerodatabox"
 KEY = os.environ.get("ADB_KEY", "").strip()
 FORCE = os.environ.get("FORCE") == "1"
+SPOEDIG = datetime(2026, 12, 20, 4, 0, tzinfo=UTC)
 AIRPORTS = {"HAN": (21.2212, 105.8072), "PEK": (40.0801, 116.5846), "BRU": (50.9014, 4.4844)}
 
 
@@ -157,6 +158,8 @@ def main():
         flying = dep - timedelta(minutes=20) <= NOW <= arr + timedelta(minutes=45)
         later_leg = i > 0 and NOW < eff(v["legs"][0], "aankomst")
         interval = 15 if near else (120 if later_leg else 60)
+        if NOW >= SPOEDIG:  # vanaf 20/12 05:00 Belgische tijd: elke run opzoeken
+            interval = 5
         if KEY and due(leg, "adbCheck", interval):
             time.sleep(3)
             try:
