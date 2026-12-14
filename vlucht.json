@@ -5,8 +5,8 @@
     "2026-12-18T22:00:00Z",
     "2026-12-20T09:00:00Z"
   ],
-  "gecontroleerd": "2026-12-14T02:58:49Z",
-  "fout": "CA963: HTTP Error 429: Too Many Requests",
+  "gecontroleerd": "2026-12-14T02:59:57Z",
+  "fout": "",
   "minutenTotUitgang": 60,
   "rijtijdMinuten": 30,
   "legs": [
@@ -23,7 +23,7 @@
       "vertrekVerwacht": null,
       "aankomstVerwacht": "2026-12-19T10:18:00Z",
       "status": "Expected",
-      "adbCheck": "2026-12-14T02:58:49Z"
+      "adbCheck": "2026-12-14T02:59:57Z"
     },
     {
       "nr": "CA963",
@@ -34,7 +34,11 @@
       "naarCode": "BRU",
       "tzVertrek": 8,
       "vertrek": "2026-12-19T18:30:00Z",
-      "aankomst": "2026-12-20T05:40:00Z"
+      "aankomst": "2026-12-20T05:40:00Z",
+      "vertrekVerwacht": null,
+      "aankomstVerwacht": "2026-12-20T05:21:00Z",
+      "status": "Expected",
+      "adbCheck": "2026-12-14T02:59:57Z"
     }
   ]
 }
