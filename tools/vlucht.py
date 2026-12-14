@@ -5,7 +5,7 @@ Draait via .github/workflows/vlucht.yml (elke 5 min op 18-20 dec).
 Bronnen:
   1. AeroDataBox via api.market (secret ADB_KEY): verwachte/echte vertrek- en
      aankomsttijden en status. Gratis plan = 400 units, 1 opzoeking = 2 units,
-     daarom wordt per vlucht hoogstens om de 10-30 min opgezocht.
+     daarom wordt per vlucht hoogstens om de 15-120 min opgezocht.
   2. airplanes.live / adsb.lol (geen sleutel): live positie van het toestel.
 Zonder ADB_KEY blijven de geplande uren staan en komt enkel de positie erbij.
 """
@@ -156,7 +156,7 @@ def main():
         near = (dep - timedelta(hours=3) <= NOW <= dep + timedelta(minutes=30)) or (arr - timedelta(hours=2) <= NOW <= arr + timedelta(hours=1))
         flying = dep - timedelta(minutes=20) <= NOW <= arr + timedelta(minutes=45)
         later_leg = i > 0 and NOW < eff(v["legs"][0], "aankomst")
-        interval = 10 if near else (60 if later_leg else 30)
+        interval = 15 if near else (120 if later_leg else 60)
         if KEY and due(leg, "adbCheck", interval):
             time.sleep(3)
             try:

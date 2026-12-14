@@ -1,9 +1,9 @@
 name: vlucht
 # Houdt vlucht.json (vluchtinfo voor mama) actueel tijdens de terugvlucht.
-# Draait enkel op 18, 19 en 20 december; tools/vlucht.py doet buiten het venster niets.
+# Draait enkel op 19 en 20 december; tools/vlucht.py doet buiten het venster niets.
 on:
   schedule:
-    - cron: "*/5 * 18-20 12 *"
+    - cron: "*/5 * 19-20 12 *"
   workflow_dispatch:
     inputs:
       force:
