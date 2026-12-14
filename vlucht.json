@@ -1,9 +1,12 @@
 {
   "bericht": "",
   "maatschappij": "Air China",
-  "venster": ["2026-12-18T22:00:00Z", "2026-12-20T09:00:00Z"],
-  "gecontroleerd": null,
-  "fout": "",
+  "venster": [
+    "2026-12-18T22:00:00Z",
+    "2026-12-20T09:00:00Z"
+  ],
+  "gecontroleerd": "2026-12-14T02:58:49Z",
+  "fout": "CA963: HTTP Error 429: Too Many Requests",
   "minutenTotUitgang": 60,
   "rijtijdMinuten": 30,
   "legs": [
@@ -16,7 +19,11 @@
       "naarCode": "PEK",
       "tzVertrek": 7,
       "vertrek": "2026-12-19T06:30:00Z",
-      "aankomst": "2026-12-19T10:00:00Z"
+      "aankomst": "2026-12-19T10:00:00Z",
+      "vertrekVerwacht": null,
+      "aankomstVerwacht": "2026-12-19T10:18:00Z",
+      "status": "Expected",
+      "adbCheck": "2026-12-14T02:58:49Z"
     },
     {
       "nr": "CA963",
